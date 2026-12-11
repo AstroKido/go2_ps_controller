@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 247" width="840" height="247" role="img" aria-labelledby="title desc">
+  <title id="title">Go2 Pro header and cable orientation</title>
+  <desc id="desc">Looking into the robot socket, put the yellow power connector on the left and the Ethernet jack on the right. With the latch recess below, the pins are 1 NC, 2 ground, 3 SBUS. The facing plug is mirrored with the latch below.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #18313a; }
+    .label { font-size: 19px; font-weight: bold; }
+    .detail { font-size: 16px; }
+    .outline { fill: #e3edef; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; }
+    .line { fill: none; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .signal { fill: none; stroke: #087874; stroke-width: 4; }
+  </style>
+  <rect width="840" height="247" rx="12" fill="#f7faf9"/>
+  <path d="M452 20V225" stroke="#c5d5d4"/>
+  <text x="22" y="34" class="label" font-size="19" font-weight="bold">Robot socket · looking into the contacts</text>
+  <text x="22" y="61" class="detail" font-size="16">Yellow power socket on left · Ethernet jack on right</text>
+  <g class="outline">
+    <path d="M36 103H91V136H36Z" fill="#ecd078"/>
+    <circle cx="52" cy="120" r="6"/><circle cx="75" cy="120" r="6"/>
+    <path d="M340 98H406V139H389V146H357V139H340Z" fill="#b4c4c9"/>
+    <rect x="119" y="85" width="193" height="72" rx="5"/>
+    <path d="M130 93H301V137H247V148H184V137H130Z" fill="white"/>
+  </g>
+  <g text-anchor="middle" class="label">
+    <text x="159" y="123" font-size="19" font-weight="bold">1</text><text x="215" y="123" font-size="19" font-weight="bold">2</text><text x="271" y="123" font-size="19" font-weight="bold">3</text>
+    <text x="159" y="185" font-size="19" font-weight="bold">NC</text><text x="215" y="185" font-size="19" font-weight="bold">GND</text><text x="271" y="185" font-size="19" font-weight="bold">SBUS</text>
+  </g>
+  <text x="22" y="221" class="detail" font-size="16">The central latch recess is below the contacts.</text>
+  <text x="476" y="34" class="label" font-size="19" font-weight="bold">Cable plug · looking into its face</text>
+  <text x="476" y="61" class="detail" font-size="16">Keep the latch below. Wires point away.</text>
+  <path class="outline" d="M547 87H764V146H690V156H619V146H547Z"/>
+  <g fill="white" stroke="#627980" stroke-width="2">
+    <rect x="563" y="98" width="43" height="34" rx="3"/><rect x="634" y="98" width="43" height="34" rx="3"/><rect x="705" y="98" width="43" height="34" rx="3"/>
+  </g>
+  <g text-anchor="middle" class="label">
+    <text x="585" y="122" font-size="19" font-weight="bold">3</text><text x="656" y="122" font-size="19" font-weight="bold">2</text><text x="727" y="122" font-size="19" font-weight="bold">1</text>
+    <text x="585" y="185" font-size="19" font-weight="bold">SBUS</text><text x="656" y="185" font-size="19" font-weight="bold">GND</text><text x="727" y="185" font-size="19" font-weight="bold">NC</text>
+  </g>
+  <text x="476" y="221" class="detail" font-size="16">The two mating faces mirror each other.</text>
+</svg>
