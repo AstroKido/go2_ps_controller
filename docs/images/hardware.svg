@@ -1,23 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 192" width="840" height="192" role="img" aria-labelledby="title desc">
-  <title id="title">Parts for the verified GoSafe build</title>
-  <desc id="desc">A Go2 Pro with its rear SBUS header, an original ESP32 DevKitC WROOM-32D, PS5 DualSense, and three-position JST GH pigtail.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="298" viewBox="0 0 360 298" role="img" aria-labelledby="title desc">
+  <title id="title">Parts for the verified build</title>
+  <desc id="desc">Go2 Pro, ESP32 DevKitC WROOM-32D, PS5 DualSense, and a three-position JST GH 1.25 mm pigtail.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #18313a; }
-    .label { font-size: 19px; font-weight: bold; }
-    .detail { font-size: 16px; }
     .outline { fill: #e3edef; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; }
-    .line { fill: none; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-    .signal { fill: none; stroke: #087874; stroke-width: 4; }
+    .line { fill: none; stroke: #42616a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .signal { fill: none; stroke: #087874; stroke-width: 3; }
   </style>
-  <rect width="840" height="192" rx="12" fill="#f7faf9"/>
-  <g transform="translate(16 11)" class="line">
+  <rect width="360" height="298" rx="10" fill="#f7faf9"/>
+<g transform="translate(15 2) scale(.75)" class="line">
     <g stroke-width="7" stroke="#8fa5a8"><path d="M63 48l19 29-13 29m71-60 17 26-13 29"/></g>
     <path class="outline" d="M24 31q13-13 37-10l77 6q18-2 32 8l10 14-12 9-30-8-86 2-27-6Z"/>
     <g stroke-width="8"><path d="M43 44l22 27-18 37m78-61 20 25-20 37"/></g>
     <g fill="#6a858a"><circle cx="43" cy="44" r="9"/><circle cx="125" cy="47" r="9"/></g>
     <path d="M42 23l5-8h29l5 7"/><path d="M169 41l6 5"/>
   </g>
-  <g transform="translate(243 19)" class="outline">
+  <g transform="translate(213 15) scale(.8)" class="outline">
     <rect width="126" height="86" rx="5" fill="#487d79"/>
     <path d="M18 6h8v5h8V6h8v5h8V6h8" class="line" stroke="#f7faf9"/>
     <rect x="18" y="19" width="44" height="48" fill="#d2dde0"/><rect x="83" y="28" width="20" height="25" fill="#344c56"/>
@@ -25,7 +23,7 @@
     <path d="M3 7v72M123 7v13m0 42v18" stroke="#172e38" stroke-width="5" stroke-dasharray="3 3"/>
     <path d="M9 76H111" stroke="#d6ceb1" stroke-width="4" stroke-dasharray="4 3"/>
   </g>
-  <g transform="translate(432 15) scale(.61)"><g stroke-linejoin="round" stroke-width="2.5" stroke="#42616a">
+  <g transform="translate(23 159) scale(.48)"><g stroke-linejoin="round" stroke-width="2.5" stroke="#42616a">
       <path d="M30 21Q38 3 70 7L91 15H191L212 7Q244 3 252 21L264 50Q285 119 275 152Q268 170 253 158L219 121Q207 115 189 115H93Q75 115 63 122L29 158Q14 171 7 152Q-3 120 18 50Z" fill="#e3edef"/>
       <path d="M87 19Q140 12 195 19L181 58H102Z" fill="#b8d9d5"/>
       <path d="M27 21Q43 4 68 9M214 9Q239 4 255 21" fill="none" stroke-width="6"/>
@@ -36,13 +34,16 @@
       <g fill="none" stroke-width="1.4"><path d="M236 41l4 7h-8Z"/><circle cx="254" cy="64" r="4"/><rect x="215" y="61" width="6" height="6"/><path d="M232 78l8 8m0-8l-8 8"/></g>
       <path d="M73 29l-2 9m139-9l2 9" stroke-width="4"/><path d="M135 90q6-6 12 0l-6 5Z" fill="#42616a"/>
     </g></g>
-  <g class="outline">
+  <g class="outline" transform="translate(-368 134) scale(.86)">
     <path d="M664 47h61v46h-61z"/><path d="M669 43h50v17h-50z"/>
     <path d="M725 68q25 0 41-15t34-12" class="signal"/><path d="M725 82q26 2 39-8t36-6" class="line"/>
   </g>
-  <g class="label" text-anchor="middle">
-    <text x="107" y="145" font-size="19" font-weight="bold">Unitree Go2 Pro</text><text x="306" y="145" font-size="19" font-weight="bold">ESP32 DevKitC</text><text x="517" y="145" font-size="19" font-weight="bold">PS5 DualSense</text><text x="733" y="145" font-size="19" font-weight="bold">JST GH cable</text>
-  </g><g class="detail" text-anchor="middle">
-    <text x="107" y="169" font-size="16">Rear SBUS header</text><text x="306" y="169" font-size="16">WROOM-32D</text><text x="517" y="169" font-size="16">Bluetooth controller</text><text x="733" y="169" font-size="16">3 positions · 1.25 mm</text>
+  <g text-anchor="middle" font-size="19" font-weight="bold">
+    <text x="89" y="112">Go2 Pro</text><text x="269" y="112">ESP32 DevKitC</text>
+    <text x="89" y="263">PS5 DualSense</text><text x="269" y="263">JST GH cable</text>
+  </g>
+  <g text-anchor="middle" font-size="17">
+    <text x="89" y="136">Rear SBUS header</text><text x="269" y="136">WROOM-32D</text>
+    <text x="89" y="287">Bluetooth</text><text x="269" y="287">3 pins · 1.25 mm</text>
   </g>
 </svg>

@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 335" width="840" height="335" role="img" aria-labelledby="title desc">
-  <title id="title">DualSense controls viewed from the player’s side</title>
-  <desc id="desc">L1 enables the sticks. R1 alone changes gear. Options acknowledges then arms. D-pad Up toggles posture. Cross requests zero speed. Circle or L1 plus R1 latches damping. Left stick moves, right stick turns and pitches.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="411" viewBox="0 0 360 411" role="img" aria-labelledby="title desc">
+  <title id="title">DualSense button locations and controls</title>
+  <desc id="desc">Player view. L1 holds drive, R1 alone changes gear. Create is left of the touchpad, Options is right, and PS is below. D-pad Up toggles posture. Cross holds zero speed. Circle or L1 with R1 latches damping.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #18313a; }
-    .label { font-size: 19px; font-weight: bold; }
-    .detail { font-size: 16px; }
     .outline { fill: #e3edef; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; }
-    .line { fill: none; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-    .signal { fill: none; stroke: #087874; stroke-width: 4; }
+    .line { fill: none; stroke: #42616a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .signal { fill: none; stroke: #087874; stroke-width: 3; }
   </style>
-  <rect width="840" height="335" rx="12" fill="#f7faf9"/>
-  <g transform="translate(248 81) scale(1.2)"><g stroke-linejoin="round" stroke-width="2.5" stroke="#42616a">
+  <rect width="360" height="411" rx="10" fill="#f7faf9"/>
+  <g font-size="19" font-weight="bold"><text x="14" y="28">L1 · Hold to drive</text><text x="346" y="28" text-anchor="end">R1 alone · Gear</text></g>
+  <g class="line"><path d="M75 34v28"/><path d="M284 34v28"/></g>
+  <g transform="translate(39 53)"><g stroke-linejoin="round" stroke-width="2.5" stroke="#42616a">
       <path d="M30 21Q38 3 70 7L91 15H191L212 7Q244 3 252 21L264 50Q285 119 275 152Q268 170 253 158L219 121Q207 115 189 115H93Q75 115 63 122L29 158Q14 171 7 152Q-3 120 18 50Z" fill="#e3edef"/>
       <path d="M87 19Q140 12 195 19L181 58H102Z" fill="#b8d9d5"/>
       <path d="M27 21Q43 4 68 9M214 9Q239 4 255 21" fill="none" stroke-width="6"/>
@@ -21,23 +21,19 @@
       <g fill="none" stroke-width="1.4"><path d="M236 41l4 7h-8Z"/><circle cx="254" cy="64" r="4"/><rect x="215" y="61" width="6" height="6"/><path d="M232 78l8 8m0-8l-8 8"/></g>
       <path d="M73 29l-2 9m139-9l2 9" stroke-width="4"/><path d="M135 90q6-6 12 0l-6 5Z" fill="#42616a"/>
     </g></g>
+  <g font-size="17" font-weight="bold"><text x="179" y="97" text-anchor="middle">Touchpad</text></g>
   <g class="line">
-    <path d="M191 38H259L300 91"/><path d="M633 37H586L529 90"/>
-    <path d="M630 87H553L501 120"/><path d="M208 135H264L302 146"/>
-    <path d="M626 143H585L555 158"/><path d="M631 207H587L531 180"/>
-    <path d="M204 245H275L347 209"/><path d="M622 258H556L487 209"/>
+    <path d="M109 87l-17-16H23V55"/><path d="M250 87l19-16h68V55"/>
+    <path d="M180 147v68"/>
   </g>
-  <g class="label">
-    <text x="18" y="36" font-size="19" font-weight="bold">L1 · Hold to drive</text><text x="642" y="35" font-size="19" font-weight="bold">R1 · Change gear</text>
-    <text x="642" y="86" font-size="19" font-weight="bold">Options · Arm</text><text x="18" y="132" font-size="19" font-weight="bold">D-pad Up · Posture</text>
-    <text x="642" y="144" font-size="19" font-weight="bold">Circle · Damping</text><text x="642" y="207" font-size="19" font-weight="bold">Cross · Stop</text>
-    <text x="18" y="244" font-size="19" font-weight="bold">Left stick · Move</text><text x="638" y="259" font-size="19" font-weight="bold">Right stick · Turn</text>
-  </g>
-  <g class="detail">
-    <text x="18" y="58" font-size="16">Release to zero the sticks</text><text x="642" y="57" font-size="16">Release L1 first</text>
-    <text x="642" y="107" font-size="16">Also disarms when armed</text><text x="18" y="153" font-size="16">Toggle while armed</text>
-    <text x="642" y="166" font-size="16">Latches the stop</text><text x="642" y="229" font-size="16">Zero speed while held</text>
-    <text x="18" y="266" font-size="16">Forward, back, strafe</text><text x="638" y="281" font-size="16">Up / down for pitch</text>
-    <text x="420" y="319" text-anchor="middle" font-size="16">L1 + R1 together also request damping. D-pad Down is unassigned.</text>
+  <g font-size="17"><text x="12" y="52">Create</text><text x="348" y="52" text-anchor="end">Options</text><text x="180" y="233" text-anchor="middle">PS</text></g>
+  <path d="M14 246h332" stroke="#becfce"/>
+  <g font-size="18">
+    <text x="14" y="270"><tspan font-weight="bold">× Cross</tspan> · Hold for zero speed</text>
+    <text x="14" y="296"><tspan font-weight="bold">○ Circle or L1 + R1</tspan> · Latch damping</text>
+    <text x="14" y="322"><tspan font-weight="bold">D-pad ↑</tspan> · Toggle stand / lie down</text>
+    <text x="14" y="348"><tspan font-weight="bold">Left stick</tspan> · Walk / strafe</text>
+    <text x="14" y="374"><tspan font-weight="bold">Right stick</tspan> · Turn / pitch</text>
+    <text x="14" y="400"><tspan font-weight="bold">Options</tspan> · Acknowledge, then arm</text>
   </g>
 </svg>

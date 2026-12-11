@@ -1,29 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 194" width="840" height="194" role="img" aria-labelledby="title desc">
-  <title id="title">GoSafe two-wire harness</title>
-  <desc id="desc">A separate 5 V USB supply powers the DevKitC. IO17 goes through a recommended 220 ohm series resistor to Go2 pin 3. GND connects to pin 2. Pin 1 stays open.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="205" viewBox="0 0 360 205" role="img" aria-labelledby="title desc">
+  <title id="title">Two-wire harness and separate power</title>
+  <desc id="desc">Use USB power for the ESP32. Connect ground to 2 and IO17 to 3. A 220 ohm series resistor is recommended. Leave 1 empty.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #18313a; }
-    .label { font-size: 19px; font-weight: bold; }
-    .detail { font-size: 16px; }
     .outline { fill: #e3edef; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; }
-    .line { fill: none; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-    .signal { fill: none; stroke: #087874; stroke-width: 4; }
+    .line { fill: none; stroke: #42616a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .signal { fill: none; stroke: #087874; stroke-width: 3; }
   </style>
-  <rect width="840" height="194" rx="12" fill="#f7faf9"/>
-  <g class="outline">
-    <rect x="20" y="66" width="144" height="81" rx="9"/><rect x="234" y="21" width="184" height="151" rx="9"/>
-    <rect x="618" y="21" width="201" height="151" rx="9"/>
+  <rect width="360" height="205" rx="10" fill="#f7faf9"/>
+  <g class="outline"><rect x="12" y="12" width="127" height="134" rx="6"/><rect x="225" y="12" width="123" height="134" rx="6"/></g>
+  <g font-weight="bold" font-size="20"><text x="24" y="38">ESP32</text><text x="237" y="38">Go2 pins</text></g>
+  <g font-size="18">
+    <text x="237" y="68">1 · empty</text>
+    <text x="128" y="96" text-anchor="end">GND</text><text x="237" y="96">2 · GND</text>
+    <text x="128" y="127" text-anchor="end">IO17 / TX2</text><text x="237" y="127">3 · SBUS</text>
   </g>
-  <g class="label"><text x="35" y="100" font-size="19" font-weight="bold">5 V supply</text><text x="249" y="49" font-size="19" font-weight="bold">ESP32 DevKitC</text><text x="633" y="49" font-size="19" font-weight="bold">Go2 Pro · SBUS</text></g>
-  <g class="detail">
-    <text x="35" y="124" font-size="16">Separate USB</text><text x="245" y="114" font-size="16">USB</text>
-    <text x="405" y="148" text-anchor="end" font-size="16">IO17 / TX2</text><text x="405" y="111" text-anchor="end" font-size="16">GND</text>
-    <text x="633" y="81" font-size="16">1   NC · leave open</text><text x="633" y="148" font-size="16">3   SBUS input</text><text x="633" y="111" font-size="16">2   GND</text>
-  </g>
-  <path d="M164 107H234" class="line"/>
-  <path d="M418 143H486M542 143H618" class="signal"/>
-  <rect x="486" y="136" width="56" height="14" fill="#d5eee7" stroke="#087874" stroke-width="3"/>
-  <text x="515" y="131" class="detail" text-anchor="middle" font-size="16">220 Ω*</text>
-  <path d="M418 106H618" class="line"/>
-  <text x="515" y="176" text-anchor="middle" class="detail" font-size="16">*Recommended</text>
+  <path class="line" d="M139 90h86"/><path class="signal" d="M139 121h30m26 0h30"/>
+  <rect x="169" y="115" width="26" height="12" fill="#d5eee7" stroke="#087874" stroke-width="2"/>
+  <text x="16" y="170" font-size="17">Separate 5 V supply → ESP32 USB</text>
+  <text x="16" y="193" font-size="17">TX2 lead · 220 Ω in series recommended</text>
 </svg>

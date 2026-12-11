@@ -1,20 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 140" width="840" height="140" role="img" aria-labelledby="title desc">
-  <title id="title">From the operator to the Go2 joints</title>
-  <desc id="desc">Controller input crosses Bluetooth to the ESP32 safety latch, then inverted SBUS to the Go2 decoder. DDS carries axes and actions to stock motion control, which issues joint commands.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190" role="img" aria-labelledby="title desc">
+  <title id="title">From controller input to joint motion</title>
+  <desc id="desc">DualSense sends Bluetooth input to the ESP32 safety latch. Inverted SBUS reaches the Go2 receiver. DDS carries commands to the motion controller.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #18313a; }
-    .label { font-size: 19px; font-weight: bold; }
-    .detail { font-size: 16px; }
     .outline { fill: #e3edef; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; }
-    .line { fill: none; stroke: #42616a; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-    .signal { fill: none; stroke: #087874; stroke-width: 4; }
+    .line { fill: none; stroke: #42616a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .signal { fill: none; stroke: #087874; stroke-width: 3; }
   </style>
-  <rect width="840" height="140" rx="12" fill="#f7faf9"/>
-  <g class="outline"><rect x="15" y="58" width="145" height="62" rx="6"/><rect x="220" y="58" width="147" height="62" rx="6"/><rect x="428" y="58" width="154" height="62" rx="6"/><rect x="640" y="58" width="183" height="62" rx="6"/></g>
-  <g class="line"><path d="M161 88h57m-9-6 9 6-9 6M368 88h58m-9-6 9 6-9 6M583 88h55m-9-6 9 6-9 6"/></g>
-  <g text-anchor="middle">
-    <g class="label"><text x="88" y="85" font-size="19" font-weight="bold">DualSense</text><text x="294" y="85" font-size="19" font-weight="bold">ESP32</text><text x="505" y="85" font-size="19" font-weight="bold">Go2 receiver</text><text x="731" y="85" font-size="19" font-weight="bold">Motion controller</text></g>
-    <g class="detail"><text x="88" y="107" font-size="16">Sticks + buttons</text><text x="294" y="107" font-size="16">Safety latch</text><text x="505" y="107" font-size="16">SBUS decoder</text><text x="731" y="107" font-size="16">Joint commands</text>
-    <text x="189" y="41" font-size="16">Bluetooth</text><text x="397" y="41" font-size="16">Inverted SBUS</text><text x="610" y="41" font-size="16">DDS</text></g>
+  <rect width="360" height="190" rx="10" fill="#f7faf9"/>
+  <g class="outline">
+    <rect x="12" y="9" width="160" height="35" rx="6"/><rect x="12" y="55" width="160" height="35" rx="6"/>
+    <rect x="12" y="101" width="160" height="35" rx="6"/><rect x="12" y="147" width="160" height="35" rx="6"/>
+  </g>
+  <path class="line" d="M91 44v10m-4-4 4 4 4-4 M91 90v10m-4-4 4 4 4-4 M91 136v10m-4-4 4 4 4-4"/>
+  <g font-size="18" font-weight="bold" text-anchor="middle">
+    <text x="92" y="33">DualSense</text><text x="92" y="79">ESP32 latch</text>
+    <text x="92" y="125">Go2 receiver</text><text x="92" y="171">Motion controller</text>
+  </g>
+  <g font-size="17">
+    <text x="185" y="54">Bluetooth input</text><text x="185" y="100">Inverted SBUS</text>
+    <text x="185" y="146">DDS commands</text>
   </g>
 </svg>
