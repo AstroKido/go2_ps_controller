@@ -8,7 +8,7 @@
     .signal { fill: none; stroke: #087874; stroke-width: 3; }
   </style>
   <rect width="360" height="340" rx="10" fill="#f7faf9"/>
-  <text x="16" y="28" font-size="21" font-weight="bold">Robot socket · contacts facing you</text>
+  <text x="16" y="28" font-size="21" font-weight="bold">Robot socket · front view</text>
   <text x="17" y="56" font-size="17">Yellow power</text><text x="343" y="56" text-anchor="end" font-size="17">Ethernet</text>
   <g class="outline">
     <rect x="20" y="75" width="44" height="31" rx="3" fill="#ecd078"/>
@@ -22,7 +22,7 @@
     <text x="111" y="152">NC</text><text x="181" y="152">GND</text><text x="251" y="152">SBUS</text>
   </g>
   <path d="M16 173h328" stroke="#becfce"/>
-  <text x="16" y="204" font-size="21" font-weight="bold">Loose plug · contacts facing you</text>
+  <text x="16" y="204" font-size="21" font-weight="bold">Loose plug · front view</text>
   <text x="16" y="229" font-size="17">Latch below. Wires point away from you.</text>
   <path class="outline" d="M76 241h210v51h-86v9h-39v-9H76Z"/>
   <g stroke="#42616a" fill="white">

@@ -20,17 +20,13 @@ Check under the Go2 Pro’s rear handle for the three-pin JST GH header (1.25 mm
 
 1. **Get the sketch on your computer.** Install [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation) and extract the [v1.0.0 source ZIP](https://github.com/AstroKido/go2_ps_controller/archive/refs/tags/v1.0.0.zip). Rename the folder containing `go2_ps_controller.ino` to `go2_ps_controller`. Open a terminal **in that folder**. An existing Git checkout already has the right folder name.
 2. **Find your USB port.** Run `arduino-cli board list`, connect the ESP32 with a USB data cable, then run it again. Use the port that appeared, such as `COM5` on Windows, `/dev/cu.usbserial-0001` on macOS or `/dev/ttyUSB0` on Linux.
-3. **Flash the ESP32.** Replace `PORT` in both commands below with your port. Run the first command and wait for the upload to finish. The [default sketch profile](sketch.yaml) selects Bluepad32 4.1.0 and downloads the toolchain on first use.
+3. **Flash the ESP32.** Replace `PORT` in both commands below with your port. Run the upload command and wait for it to finish. The [default sketch profile](sketch.yaml) selects Bluepad32 4.1.0 and downloads the toolchain on first use.
 
-```sh
-arduino-cli compile -u -p PORT
-```
+   `arduino-cli compile -u -p PORT`
 
 4. **Open the serial monitor.** Run this in the same folder. The profile sets 115200 baud.
 
-```sh
-arduino-cli monitor -p PORT
-```
+   `arduino-cli monitor -p PORT`
 
 5. **Check before wiring.** With the DualSense off, type `status` in the monitor and press Enter. Look for `v1.0.0-gosafe` and `DISCONNECTED_FAILSAFE`. Enter `selftest` and wait for **17 passed, 0 failed**. If either check fails, leave the robot disconnected.
 6. **Pair the DualSense.** With its USB cable unplugged and its light off, hold **Create** (left of the touchpad) and **PS** (logo below it) until the light bar flashes. When it turns red, enter `status` and confirm `ESTOP_LATCHED`. Leave it latched. Exit the monitor with **Ctrl+C** and unplug ESP32 USB power before wiring.
