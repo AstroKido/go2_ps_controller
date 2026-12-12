@@ -30,4 +30,4 @@
 ## 3. Remaining V1.0 Readiness Gates
 1. Physical confirmation of `SLOW`-gear joystick direction polarity (`forward/back`, `strafe left/right`, `yaw left/right`) and dynamic stopping behavior.
 2. App-to-PS5 control-source workflow check (`ai_sport` vs Unitree App).
-3. Independent ESP32 power & enclosure/wiring check -> **GoSafe V1.0 freeze**.
+3. Check independent ESP32 power, enclosure and wiring before the firmware freeze.

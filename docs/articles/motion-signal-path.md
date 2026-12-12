@@ -26,16 +26,16 @@ Two other auxiliary channels had consequences the button names alone could not p
 
 The release mapper also assigns D-pad Left/Right, Triangle and Square to auxiliary actions. The physical button report covers the controls in the user guide. Treat those other buttons as potentially active while armed; their firmware action names alone do not establish the resulting robot behavior. [Button logic](../../ps_mapper.h) · [Physical button trials](../step3b_button_actuation_report.md)
 
-The Unitree app reaches the sport layer through its WebRTC bridge. The SBUS decoder emits a final zero when the sticks return to center, then suppresses repeated zeros. This accounted for the observed handoff to the app while GoSafe was idle. It does not establish priority between two active operators. [Release handoff observations](https://github.com/AstroKido/go2_ps_controller/blob/78fb4e763ba53fbb90523d6950494ba73ea02240/README.md#representative-quantitative-hardware-validation-results)
+The Unitree app reaches the sport layer through its WebRTC bridge. The SBUS decoder emits a final zero when the sticks return to center, then suppresses repeated zeros. This accounted for the observed handoff to the app while the bridge was idle. It does not establish priority between two active operators. [Release handoff observations](https://github.com/AstroKido/go2_ps_controller/blob/78fb4e763ba53fbb90523d6950494ba73ea02240/README.md#representative-quantitative-hardware-validation-results)
 
 ## Three different ways motion input can stop
 
 | Input event | Receiver or robot observation |
 | --- | --- |
-| Cross while walking in SLOW | GoSafe zeroed the axes. Speed fell to a sustained ≤0.03 m/s after 789.7 ms in this run. |
+| Cross while walking in SLOW | The ESP32 zeroed the axes. Speed fell to a sustained ≤0.03 m/s after 789.7 ms in this run. |
 | Stale HID with the ESP32 powered | Detection took 88.39 ms. The sport Damp request appeared at 102.1 ms from injection. The bridge latched after recovery. |
 | ESP32 lost power while stationary | UART traffic ceased. No Damp request appeared. The Go2 remained standing in mode 9. Behavior during moving power loss remains unmeasured. |
 
-The inspected decoder ignores the SBUS lost-frame and failsafe bits. GoSafe therefore sends a separate damping pulse when it detects stale input or disconnects while powered. It cannot send that pulse after losing power. DDS request time, body-mode transition and physical stopping time measure different events. For scale, in the moving Circle trial the request arrived after 121 ms and the mode changed about 292 ms **after the request**. These are individual observations, not stopping-time guarantees. [Step 4 safety measurements](../step4_safety_validation_report.md) · [Original validation plan](../step4_safety_validation_plan.md)
+The inspected decoder ignores the SBUS lost-frame and failsafe bits. The ESP32 therefore sends a separate damping pulse when it detects stale input or disconnects while powered. It cannot send that pulse after losing power. DDS request time, body-mode transition and physical stopping time measure different events. For scale, in the moving Circle trial the request arrived after 121 ms and the mode changed about 292 ms **after the request**. These are individual observations, not stopping-time guarantees. [Step 4 safety measurements](../step4_safety_validation_report.md) · [Original validation plan](../step4_safety_validation_plan.md)
 
 [Back to the user guide](../../README.md)

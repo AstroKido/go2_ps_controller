@@ -1,6 +1,6 @@
 # Engineering lessons for future control and perception
 
-GoSafe provides a measured input path and a record of how the stock Go2 responded. An error-state Kalman filter (ESKF), model predictive controller (MPC), system identification (SysID) model and perception stack each need information that this path does not measure. The design implications below are proposals for those systems. The project validated the bridge and stock controller.
+The controller tests record what the ESP32 sent and how the stock Go2 responded. An error-state Kalman filter (ESKF), model predictive controller (MPC), system identification (SysID) model and perception stack each need information that this path does not measure. The design implications below are proposals for those systems. The project validated the bridge and stock controller.
 
 ## ESKF: establish the joint frame before trusting a foot constraint
 

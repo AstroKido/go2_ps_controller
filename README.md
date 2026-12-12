@@ -1,10 +1,8 @@
-# GoSafe
+# How to drive a Unitree Go2 Pro with a PS5 controller
 
-Use a PS5 DualSense to drive a Unitree Go2 Pro. GoSafe runs on an ESP32 and sends stick movements and button presses to the robot’s SBUS input.
+Pair a DualSense with an ESP32 and run two wires from the ESP32 to the Go2 Pro’s SBUS input. The ESP32 reads the sticks and buttons. The Go2’s stock motion controller still handles walking and posture. You only flash the ESP32.
 
-[Flash and pair](#flash-and-pair-with-the-robot-disconnected) · [Pinout and wiring](#wire-the-receiver) · [Controls](#drive-stop-and-shut-down)
-
-![DualSense to ESP32 over Bluetooth, then SBUS to the Go2 receiver and DDS to stock motion control.](docs/images/signal-path.svg)
+[What you need](#what-you-need) · [Flash and pair](#flash-and-pair-with-the-robot-disconnected) · [Pinout and wiring](#wire-the-receiver) · [First drive and stop](#drive-stop-and-shut-down)
 
 > **Keep an independent stop within reach.** Keep the Unitree remote or app ready and robot power accessible. When the ESP32 lost power in a stationary test, the Go2 stayed standing. Allow stopping distance even with a working bridge. [Stopping and power-loss measurements](docs/step4_safety_validation_report.md)
 
@@ -12,7 +10,12 @@ Use a PS5 DualSense to drive a Unitree Go2 Pro. GoSafe runs on an ESP32 and send
 
 ![Verified build: Go2 Pro with a populated rear SBUS header, ESP32 DevKitC WROOM-32D, PS5 DualSense and a three-position JST GH 1.25 mm cable.](docs/images/hardware.svg)
 
-Check under the Go2 Pro’s rear handle for the three-pin JST GH header (1.25 mm pitch). Use a WROOM-32D DevKitC for DualSense Bluetooth Classic. You also need a USB **data** cable, computer, multimeter and separate 5 V USB supply. The project used computer USB. Standalone power-bank operation remains unverified. [Hardware audit](docs/go2_sbus_protocol.md) · [Bluepad32 controller compatibility](https://github.com/ricardoquesada/bluepad32/blob/main/docs/FAQ.md)
+- **Go2 Pro** with a populated three-pin SBUS socket under the rear handle. Match yours to the [socket drawing](#wire-the-receiver).
+- **ESP32 DevKitC with WROOM-32D** and a **JST GH three-pin pigtail** (1.25 mm pitch).
+- **PS5 DualSense**. The steps below are based on the setup tested with this controller.
+- **Computer, USB data cable, multimeter and separate 5 V USB supply.** The recorded tests used computer USB. Standalone power-bank operation remains unverified. [Hardware audit](docs/go2_sbus_protocol.md)
+
+Photos of the installed hardware and a short demo video will follow once the ESP32 power supply is finalized and the 3D-printed mount is fitted.
 
 ## Flash and pair with the robot disconnected
 
@@ -28,8 +31,8 @@ Check under the Go2 Pro’s rear handle for the three-pin JST GH header (1.25 mm
 
    `arduino-cli monitor -p PORT`
 
-5. **Check before wiring.** With the DualSense off, type `status` in the monitor and press Enter. Look for `v1.0.0-gosafe` and `DISCONNECTED_FAILSAFE`. Enter `selftest` and wait for **17 passed, 0 failed**. If either check fails, leave the robot disconnected.
-6. **Pair the DualSense.** With its USB cable unplugged and its light off, hold **Create** (left of the touchpad) and **PS** (logo below it) until the light bar flashes. When it turns red, enter `status` and confirm `ESTOP_LATCHED`. Leave it latched. Exit the monitor with **Ctrl+C** and unplug ESP32 USB power before wiring.
+5. **Check before wiring.** With the DualSense off, type `status` in the monitor and press Enter. Confirm the firmware line contains `v1.0.0` and the state is `DISCONNECTED_FAILSAFE`. Enter `selftest` and wait for **17 passed, 0 failed**. If either check fails, leave the robot disconnected.
+6. **Pair the DualSense.** With its USB cable unplugged and its light off, hold **Create** (left of the touchpad) and **PS** (logo below it) until the light bar flashes. Once the light bar turns red, enter `status` and confirm `ESTOP_LATCHED`. Leave it latched. Exit the monitor with **Ctrl+C** and unplug ESP32 USB power before wiring.
 
 ## Wire the receiver
 
@@ -48,9 +51,9 @@ With power off, confirm pin 2 measures under 1 Ω to Go2 ground. Complete the [v
 
 ![Front of the DualSense. L1 enables the sticks, R1 alone changes gear, Cross holds zero speed, and Circle or L1 + R1 latches damping.](docs/images/controller.svg)
 
-1. **Prepare.** With robot power off, fold all four shins against the thighs and tuck the hips. Clear hands before boot. For first use, charge the robot to at least 30% and secure it on a stand with all feet clear and a 2 m perimeter. Power the Go2 and the USB bridge, connect the controller and observe it latched for 10 seconds. Use the independent stop if anything moves unexpectedly.
+1. **Prepare.** With robot power off, fold all four shins against the thighs and tuck the hips. Clear hands before boot. For first use, charge the robot to at least 30% and secure it on a stand with all feet clear and a 2 m perimeter. Power the Go2 and the USB bridge, connect the controller and observe it latched for 10 seconds. Use the independent stop if anything moves unexpectedly. After the stand check, power the robot off before moving it to clear, level ground. Repeat the folded startup there.
 2. **Arm.** Center both sticks and release the shoulders and stop buttons. Tap **Options** (right of the touchpad) once (red → amber, disarmed), then again (armed, blue for SLOW). The second press requests BalanceStand and **can stand the robot up**.
-3. **Drive in SLOW.** On clear, level ground, hold **L1** and move the left stick to walk or strafe. The right stick turns left/right and commands pitch up/down. Release L1 to zero the sticks. **R1 alone** cycles SLOW → NORMAL → SPORT. Dynamic stopping was measured in SLOW.
+3. **Drive in SLOW.** Hold **L1** and move the left stick to walk or strafe. The right stick turns left/right and commands pitch up/down. Release L1 to zero the sticks. **R1 alone** cycles SLOW → NORMAL → SPORT. Dynamic stopping was measured in SLOW.
 4. **Stop.** **Cross (×, bottom face button)** commands zero speed while held. Release L1 and center the sticks before releasing Cross. **Circle (○, right face button)** or **L1 + R1** requests damping and latches the bridge. The body can settle to the ground. Reconnection requires the two arming presses again.
 5. **Rest.** While armed and stationary, tap **D-pad Up** once and observe. It alternates StandUp and StandDown. Confirm the robot has lowered into StandDown before disarming with **Options** and powering off. Avoid power-cycling from splayed damping. Fold the legs with power off before the next cold boot.
 
@@ -58,16 +61,23 @@ With power off, confirm pin 2 measures under 1 Ω to Go2 ground. Complete the [v
 
 | Symptom | What to check |
 | --- | --- |
-| No USB port or pairing | Use a data cable. For Bluetooth, check `status`, enable discovery with `pair on`, then repeat Create + PS with the controller off. |
+| No USB port | Try a known data cable and a direct USB port, then rerun `arduino-cli board list`. |
+| Controller keeps flashing | Keep the Go2 disconnected. Enter `pair on` in the serial monitor, then retry **Create + PS** with the controller off. |
 | Red light after reconnect | Expected latch. Center both sticks, release all buttons and follow the arming sequence. |
 | Standing but ignores the sticks | StandUp can leave walking locked. From **armed**, release L1, center the sticks and tap Options to disarm, wait a second, then tap Options for BalanceStand. |
 | Bridge transmits but Go2 ignores it | Stop and power down. Confirm socket orientation, common ground and the TX2 lead. Check for swapped outer pins. |
 | Robot rises unevenly | Use the independent stop/damping, power off and refold all four legs before rebooting. Keep clear of energized joints. |
 
-## Engineering articles
+## How the controller reaches the robot
 
-- [Why a Go2 Pro can rise unevenly after a cold boot](docs/articles/startup-posture.md)
-- [How a stick movement reaches the Go2 joints](docs/articles/motion-signal-path.md)
-- [What the bridge measurements imply for ESKF, MPC, SysID and perception](docs/articles/control-and-perception.md)
+![DualSense to ESP32 over Bluetooth, then SBUS to the Go2 receiver and DDS to stock motion control.](docs/images/signal-path.svg)
 
-The [validation reports and test plan](docs/) record the original builds, procedures and results.
+The two-wire link carries commands into the Go2. Use the Unitree app or the robot’s own telemetry to see its state. [Motion signal path](docs/articles/motion-signal-path.md) · [Wiring and test reports](docs/README.md#controller-setup-and-validation)
+
+## A startup issue found during testing
+
+The Go2 sometimes stood up unevenly after power-on. It stood normally in all three recorded boots after the legs were folded tightly. The notes explain how the encoder could pick the wrong joint angle at startup and what the captures can establish. [Startup posture investigation](docs/articles/startup-posture.md)
+
+## Notes for future control and perception work
+
+The same measurements suggest where a custom controller, state estimator or perception stack needs its own checks for joint angles, command timeouts and sensor timestamps. [Lessons for ESKF, MPC, system identification and perception](docs/articles/control-and-perception.md)
