@@ -19,9 +19,9 @@ Photos of the installed hardware and a short demo video will follow once the ESP
 
 ## Flash and pair with the robot disconnected
 
-**Unplug the Go2 harness from the ESP32.** Keep it unplugged through flashing, self-test and pairing. Release `v1.0.0` sends SBUS as soon as the ESP32 boots. Earlier reports used a dry-run build.
+**Unplug the Go2 harness from the ESP32.** Keep it unplugged through flashing, self-test and pairing. Release `v1.0.1` sends SBUS as soon as the ESP32 boots. Earlier reports used a dry-run build.
 
-1. **Get the sketch on your computer.** Install [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation) and extract the [v1.0.0 source ZIP](https://github.com/AstroKido/go2_ps_controller/archive/refs/tags/v1.0.0.zip). Rename the folder containing `go2_ps_controller.ino` to `go2_ps_controller`. Open a terminal **in that folder**. An existing Git checkout already has the right folder name.
+1. **Get the sketch on your computer.** Install [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation) and extract the [v1.0.1 source ZIP](https://github.com/AstroKido/go2_ps_controller/archive/refs/tags/v1.0.1.zip). Rename the folder containing `go2_ps_controller.ino` to `go2_ps_controller`. Open a terminal **in that folder**. An existing Git checkout already has the right folder name.
 2. **Find your USB port.** Run `arduino-cli board list`, connect the ESP32 with a USB data cable, then run it again. Use the port that appeared, such as `COM5` on Windows, `/dev/cu.usbserial-0001` on macOS or `/dev/ttyUSB0` on Linux.
 3. **Flash the ESP32.** Replace `PORT` in both commands below with your port. Run the upload command and wait for it to finish. The [default sketch profile](sketch.yaml) selects Bluepad32 4.1.0 and downloads the toolchain on first use.
 
@@ -31,8 +31,8 @@ Photos of the installed hardware and a short demo video will follow once the ESP
 
    `arduino-cli monitor -p PORT`
 
-5. **Check before wiring.** With the DualSense off, type `status` in the monitor and press Enter. Confirm the firmware line contains `v1.0.0` and the state is `DISCONNECTED_FAILSAFE`. Enter `selftest` and wait for **17 passed, 0 failed**. If either check fails, leave the robot disconnected.
-6. **Pair the DualSense.** With its USB cable unplugged and its light off, hold **Create** (left of the touchpad) and **PS** (logo below it) until the light bar flashes. Once the light bar turns red, enter `status` and confirm `ESTOP_LATCHED`. Leave it latched. Exit the monitor with **Ctrl+C** and unplug ESP32 USB power before wiring.
+5. **Check before wiring.** With the DualSense off, type `status` in the monitor and press Enter. Confirm the firmware line contains `v1.0.1` and the state is `DISCONNECTED_FAILSAFE`. Enter `selftest` and wait for **17 passed, 0 failed**. If either check fails, leave the robot disconnected.
+6. **Pair the DualSense.** With its USB cable unplugged and lights off, hold **PS + Circle** (multi-device Slot 2, keeping Slot 1 **PS + Triangle** for a PS5 console) for **>5 seconds** until the light bar double-flashes rapidly; older DualSense firmware uses **PS + Create**. Once connected, enter `status` and confirm `ESTOP_LATCHED` (onboard ESP32 LED: slow heartbeat = disconnected, **double-blink** = pairing recovery, fast blink = `ESTOP_LATCHED`, solid ON = armed). To switch back from PS5 later, hold **PS + Circle** for ~3–5 seconds. Exit the monitor with **Ctrl+C** and unplug ESP32 USB power before wiring.
 
 ## Wire the receiver
 
@@ -62,7 +62,7 @@ With power off, confirm pin 2 measures under 1 Ω to Go2 ground. Complete the [v
 | Symptom | What to check |
 | --- | --- |
 | No USB port | Try a known data cable and a direct USB port, then rerun `arduino-cli board list`. |
-| Controller keeps flashing | Keep the Go2 disconnected. Enter `pair on` in the serial monitor, then retry **Create + PS** with the controller off. |
+| Controller keeps flashing | After PS5 use, switch to the ESP32 slot by holding **PS + Circle** (~3–5 s). For standalone recovery without a computer, hold the ESP32 **BOOT** button (`GPIO0`) for **3 seconds** (after boot, not during reset) until the onboard LED **double-blinks** (clears stale keys and restarts discovery), then power off the DualSense and hold **PS + Circle** (>5 s) or **PS + Create**. |
 | Red light after reconnect | Expected latch. Center both sticks, release all buttons and follow the arming sequence. |
 | Standing but ignores the sticks | StandUp can leave walking locked. From **armed**, release L1, center the sticks and tap Options to disarm, wait a second, then tap Options for BalanceStand. |
 | Bridge transmits but Go2 ignores it | Stop and power down. Confirm socket orientation, common ground and the TX2 lead. Check for swapped outer pins. |

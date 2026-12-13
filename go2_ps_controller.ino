@@ -1,5 +1,6 @@
 #include <Bluepad32.h>
 #include <Arduino.h>
+#include <bt/uni_bt.h>
 #include <esp_system.h>
 
 #include "config.h"
@@ -26,10 +27,137 @@ bool gFaultStaleInjected = false;
 uint32_t gFaultStaleStartUs = 0;
 bool gFaultStaleReported = false;
 
+// Non-blocking Bluetooth pairing recovery & scan-gating state
+enum class BtRecoveryStage : uint8_t {
+    IDLE = 0,
+    STOP_SCAN_AND_DISCONNECT = 1,
+    FORGET_KEYS = 2,
+    START_SCAN = 3,
+};
+
+BtRecoveryStage gBtRecoveryStage = BtRecoveryStage::IDLE;
+bool gBtRecoveryClearKeys = false;
+uint32_t gBtRecoveryNextMs = 0;
+bool gPairingRecoveryIndicator = false;
+uint32_t gPairingRecoveryUntilMs = 0;
+bool gScanPausePending = false;
+bool gScanResumePending = false;
+
+// Runtime BOOT button (GPIO0, active-LOW) debounced long-press detector
+bool gBootIgnoreUntilRelease = false;
+bool gBootDebouncedLow = false;
+bool gBootLastRawLow = false;
+uint32_t gBootLastEdgeMs = 0;
+uint32_t gBootPressStartMs = 0;
+bool gBootLongPressFired = false;
+
 uint32_t gLastRawDumpMs = 0;
 uint32_t gLastLedBlinkMs = 0;
 bool gLedState = false;
 String gSerialLine;
+
+void startPairingRecovery(bool clearKeys, const char* reason, uint32_t nowMs) {
+    // Always enforce non-motion safety before touching Bluetooth links/keys
+    gMapper.triggerExternalEstop();
+    gMapper.resetToSafe(true);
+    gScanPausePending = false;
+    gScanResumePending = false;
+
+    gBtRecoveryClearKeys = clearKeys;
+    gBtRecoveryStage = BtRecoveryStage::STOP_SCAN_AND_DISCONNECT;
+    gBtRecoveryNextMs = nowMs;
+    gPairingRecoveryIndicator = true;
+    gPairingRecoveryUntilMs = nowMs + go2cfg::kPairingRecoveryWindowMs;
+
+    Serial.printf("[BT:RECOVERY] Triggered (%s) | clear_keys=%s -> ESTOP/FAILSAFE & fresh discovery\n",
+                  reason, clearKeys ? "YES" : "NO");
+}
+
+void serviceBluetoothRecovery(uint32_t nowMs) {
+    if (gPairingRecoveryIndicator &&
+        static_cast<int32_t>(nowMs - gPairingRecoveryUntilMs) >= 0) {
+        gPairingRecoveryIndicator = false;
+        Serial.println("[BT:RECOVERY] Pairing indicator window elapsed (discovery remains ready).");
+    }
+
+    if (gBtRecoveryStage != BtRecoveryStage::IDLE) {
+        if (static_cast<int32_t>(nowMs - gBtRecoveryNextMs) < 0) {
+            return;
+        }
+        switch (gBtRecoveryStage) {
+            case BtRecoveryStage::STOP_SCAN_AND_DISCONNECT:
+                if (gActiveController && gActiveController->isConnected()) {
+                    gActiveController->disconnect();
+                }
+                gPairingEnabled = false;
+                BP32.enableNewBluetoothConnections(false);
+                gBtRecoveryStage = gBtRecoveryClearKeys
+                                       ? BtRecoveryStage::FORGET_KEYS
+                                       : BtRecoveryStage::START_SCAN;
+                gBtRecoveryNextMs = nowMs + 200;
+                break;
+
+            case BtRecoveryStage::FORGET_KEYS:
+                BP32.forgetBluetoothKeys();
+                Serial.println("[BT:RECOVERY] Cleared stored Bluetooth link keys.");
+                gBtRecoveryStage = BtRecoveryStage::START_SCAN;
+                gBtRecoveryNextMs = nowMs + 250;
+                break;
+
+            case BtRecoveryStage::START_SCAN:
+                gPairingEnabled = true;
+                BP32.enableNewBluetoothConnections(true);
+                gBtRecoveryStage = BtRecoveryStage::IDLE;
+                Serial.println("[BT:RECOVERY] Discovery restarted. Pair DualSense: OFF -> hold PS+Circle (Slot 2) or PS+Create >5s.");
+                break;
+
+            default:
+                gBtRecoveryStage = BtRecoveryStage::IDLE;
+                break;
+        }
+        return;
+    }
+
+    if (gScanPausePending) {
+        gScanPausePending = false;
+        gPairingEnabled = false;
+        BP32.enableNewBluetoothConnections(false);
+    } else if (gScanResumePending) {
+        gScanResumePending = false;
+        gPairingEnabled = true;
+        BP32.enableNewBluetoothConnections(true);
+    }
+}
+
+void pollBootRecoveryButton(uint32_t nowMs) {
+    const bool rawLow = (digitalRead(go2cfg::kBootButtonPin) == LOW);
+    if (rawLow != gBootLastRawLow) {
+        gBootLastRawLow = rawLow;
+        gBootLastEdgeMs = nowMs;
+    }
+    if ((nowMs - gBootLastEdgeMs) < go2cfg::kBootDebounceMs) {
+        return;
+    }
+    if (rawLow != gBootDebouncedLow) {
+        gBootDebouncedLow = rawLow;
+        if (gBootDebouncedLow) {
+            if (!gBootIgnoreUntilRelease) {
+                gBootPressStartMs = nowMs;
+                gBootLongPressFired = false;
+            }
+        } else {
+            gBootIgnoreUntilRelease = false;
+            gBootLongPressFired = false;
+        }
+    }
+
+    if (gBootDebouncedLow && !gBootIgnoreUntilRelease && !gBootLongPressFired) {
+        if ((nowMs - gBootPressStartMs) >= go2cfg::kBootLongPressMs) {
+            gBootLongPressFired = true;
+            startPairingRecovery(true, "BOOT GPIO0 3s long-press", nowMs);
+        }
+    }
+}
 
 const char* resetReasonToString(esp_reset_reason_t r) {
     switch (r) {
@@ -65,6 +193,9 @@ void onConnectedController(ControllerPtr ctl) {
     }
 
     gActiveController = ctl;
+    gPairingRecoveryIndicator = false;
+    gScanResumePending = false;
+    gScanPausePending = true;  // Pause inquiry scan while connected; resumes cleanly on disconnect
     gMapper.resetToSafe(true);  // Always latch ESTOP_LATCHED on connect; requires explicit Options ack
     gLatestInput = PsInputSnapshot{};
     gLatestInput.connected = true;
@@ -90,6 +221,10 @@ void onDisconnectedController(ControllerPtr ctl) {
         Serial.printf("[BP32] DISCONNECTED: idx=%d -> FAILSAFE DAMP\n", ctl->index());
         gActiveController = nullptr;
         gLatestInput.connected = false;
+        gScanPausePending = false;
+        if (gBtRecoveryStage == BtRecoveryStage::IDLE) {
+            gScanResumePending = true;  // Force clean false->true inquiry scan restart on disconnect
+        }
         gTransport.validator().resetHidTimingOnDisconnect();
     } else {
         Serial.printf("[BP32] Disconnected non-active controller idx=%d\n", ctl->index());
@@ -152,9 +287,10 @@ void printBanner() {
                   sbusProfileToString(gTransport.profile()),
                   gTransport.txEnabled() ? "LIVE" : "GATED OFF (SBUS_DRY_RUN)",
                   static_cast<unsigned long>(go2cfg::kFailsafeTimeoutMs));
-    Serial.printf("  BT Addr:   %02X:%02X:%02X:%02X:%02X:%02X | Pairing: %s\n",
+    Serial.printf("  BT Addr:   %02X:%02X:%02X:%02X:%02X:%02X | Discovery: %s | Recovery: %s\n",
                   addr[0], addr[1], addr[2], addr[3], addr[4], addr[5],
-                  gPairingEnabled ? "ENABLED" : "DISABLED");
+                  uni_bt_enable_new_connections_is_enabled() ? "ON" : "OFF",
+                  gPairingRecoveryIndicator ? "ACTIVE" : "OFF");
     Serial.println("  Supports DualSense & DualShock 4. Type 'help' for CLI commands.");
     Serial.println("============================================================");
 }
@@ -177,8 +313,10 @@ void printHelp() {
     Serial.println("  stream on|off           - Toggle 10 Hz human telemetry");
     Serial.println("  json on|off             - Toggle 10 Hz NDJSON telemetry");
     Serial.println("  raw on|off              - Toggle 10 Hz raw Bluepad32 controller dump");
-    Serial.println("  pair on|off             - Enable/disable new Bluetooth controller pairing");
-    Serial.println("  forget                  - Clear saved Bluepad32 Bluetooth keys");
+    Serial.println("  pair on|off             - Restart/disable Bluetooth pairing discovery (keeps keys)");
+    Serial.println("  forget                  - Clear BT keys, disconnect & restart fresh pairing discovery");
+    Serial.println("  keys                    - List stored Bluepad32 Bluetooth link keys");
+    Serial.println("  BOOT button (hold 3s)   - Standalone pairing recovery (E-STOP + clear keys + discovery)");
     Serial.println("  estop                   - Trigger software E-STOP / DAMP immediately");
     Serial.println("  selftest                - Run on-device scheduler, FSM & SBUS self-test");
     Serial.println("PlayStation -> Go2 Pro Button Design (GO2_STANDARD):");
@@ -207,9 +345,10 @@ void printStatus() {
                   sbusProfileToString(gTransport.profile()),
                   static_cast<unsigned long>(gTransport.txFrameCount()),
                   gFaultStaleInjected ? "INJECTED" : "OFF");
-    Serial.printf("BT Addr:    %02X:%02X:%02X:%02X:%02X:%02X | Pairing: %s\n",
+    Serial.printf("BT Addr:    %02X:%02X:%02X:%02X:%02X:%02X | Discovery: %s | Recovery: %s\n",
                   addr[0], addr[1], addr[2], addr[3], addr[4], addr[5],
-                  gPairingEnabled ? "ON" : "OFF");
+                  uni_bt_enable_new_connections_is_enabled() ? "ON" : "OFF",
+                  gPairingRecoveryIndicator ? "ACTIVE" : "OFF");
     if (gActiveController && gActiveController->isConnected()) {
         const uint32_t ageMs = millis() - gLatestInput.lastUpdateMs;
         Serial.printf("Controller: CONNECTED (%s, idx=%d, bat=%u/255, age=%lu ms)\n",
@@ -523,16 +662,19 @@ void handleSerialCommand(String line) {
         gRawDumpEnabled = false;
         Serial.println("[CLI] Raw Bluepad32 dump: OFF");
     } else if (lower == "pair on") {
-        gPairingEnabled = true;
-        BP32.enableNewBluetoothConnections(true);
-        Serial.println("[CLI] Bluetooth pairing discovery: ON");
+        startPairingRecovery(false, "CLI pair on", millis());
     } else if (lower == "pair off") {
+        gBtRecoveryStage = BtRecoveryStage::IDLE;
+        gPairingRecoveryIndicator = false;
+        gScanResumePending = false;
         gPairingEnabled = false;
         BP32.enableNewBluetoothConnections(false);
         Serial.println("[CLI] Bluetooth pairing discovery: OFF");
     } else if (lower == "forget") {
-        BP32.forgetBluetoothKeys();
-        Serial.println("[CLI] Cleared stored Bluepad32 Bluetooth keys.");
+        startPairingRecovery(true, "CLI forget", millis());
+    } else if (lower == "keys") {
+        Serial.println("[CLI] Requesting stored Bluepad32 link keys...");
+        uni_bt_list_keys_safe();
     } else if (lower == "estop") {
         gMapper.triggerExternalEstop();
         Serial.println("[CLI] Software E-STOP triggered -> ESTOP_LATCHED / DAMP");
@@ -558,17 +700,39 @@ void pollSerialCli() {
 }
 
 void updateStatusLed(uint32_t nowMs) {
-    uint32_t periodMs = 1000;
-    if (gLastCmd.state == SafetyState::ESTOP_LATCHED) {
-        periodMs = 100;
-    } else if (gLastCmd.state == SafetyState::ARMED_ACTIVE ||
-               gLastCmd.state == SafetyState::ARMED_IDLE) {
-        digitalWrite(go2cfg::kStatusLedPin, HIGH);
+    // 1. Immediate tactile feedback while BOOT button is held toward 3s long-press
+    if (gBootDebouncedLow && !gBootIgnoreUntilRelease && !gBootLongPressFired &&
+        (nowMs - gBootPressStartMs) >= 150) {
+        const bool on = ((nowMs / 50) % 2) == 0;
+        digitalWrite(go2cfg::kStatusLedPin, on ? HIGH : LOW);
         return;
-    } else if (gLastCmd.state == SafetyState::CONNECTED_DISARMED) {
-        periodMs = 400;
     }
 
+    // 2. Armed states: solid ON
+    if (gLastCmd.state == SafetyState::ARMED_ACTIVE ||
+        gLastCmd.state == SafetyState::ARMED_IDLE) {
+        digitalWrite(go2cfg::kStatusLedPin, HIGH);
+        return;
+    }
+
+    // 3. Disconnected pairing recovery mode: double-blink every 1000 ms
+    //    (ON 100ms, OFF 100ms, ON 100ms, OFF 700ms)
+    if (gLastCmd.state == SafetyState::DISCONNECTED_FAILSAFE && gPairingRecoveryIndicator) {
+        const uint32_t phase = nowMs % 1000;
+        const bool on = (phase < 100) || (phase >= 200 && phase < 300);
+        digitalWrite(go2cfg::kStatusLedPin, on ? HIGH : LOW);
+        return;
+    }
+
+    // 4. Normal disconnected reconnect wait: slow heartbeat (ON 200ms / OFF 1300ms)
+    if (gLastCmd.state == SafetyState::DISCONNECTED_FAILSAFE) {
+        const bool on = (nowMs % 1500) < 200;
+        digitalWrite(go2cfg::kStatusLedPin, on ? HIGH : LOW);
+        return;
+    }
+
+    // 5. Connected non-armed states: ESTOP_LATCHED fast (125ms), DISARMED medium (400ms)
+    const uint32_t periodMs = (gLastCmd.state == SafetyState::ESTOP_LATCHED) ? 125 : 400;
     if (nowMs - gLastLedBlinkMs >= periodMs) {
         gLastLedBlinkMs = nowMs;
         gLedState = !gLedState;
@@ -581,6 +745,10 @@ void updateStatusLed(uint32_t nowMs) {
 void setup() {
     pinMode(go2cfg::kStatusLedPin, OUTPUT);
     digitalWrite(go2cfg::kStatusLedPin, LOW);
+    pinMode(go2cfg::kBootButtonPin, INPUT_PULLUP);
+    gBootIgnoreUntilRelease = (digitalRead(go2cfg::kBootButtonPin) == LOW);
+    gBootDebouncedLow = gBootIgnoreUntilRelease;
+    gBootLastRawLow = gBootIgnoreUntilRelease;
 
     Serial.begin(go2cfg::kSerialBaud);
     delay(300);
@@ -603,6 +771,9 @@ void loop() {
 
     const uint32_t nowUs = micros();
     const uint32_t nowMs = millis();
+
+    pollBootRecoveryButton(nowMs);
+    serviceBluetoothRecovery(nowMs);
 
     // Non-blocking RX loopback verification during concurrent validation
     if (gTransport.validator().pollRx(nowUs, gControlSched.missedDeadlines())) {

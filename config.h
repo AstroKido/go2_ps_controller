@@ -6,7 +6,7 @@ namespace go2cfg {
 
 // Firmware identity
 constexpr const char* kFirmwareName = "go2_ps_controller";
-constexpr const char* kFirmwareVersion = "1.0.0-gosafe";
+constexpr const char* kFirmwareVersion = "1.0.1-gosafe";
 
 // Standalone GoSafe V1.0 operation: UART2 SBUS TX starts enabled at boot,
 // transmitting DISCONNECTED_FAILSAFE (CH5=192 locked, fs=1, neutral sticks)
@@ -21,8 +21,14 @@ constexpr uint32_t kSbusBaud = 100000;
 constexpr int kSbusRxPin = 16;  // UART2 RX (used for GPIO17->GPIO16 loopback validation)
 constexpr int kSbusTxPin = 17;  // UART2 TX -> Go2 SBUS signal (inverted TTL)
 
-// Onboard status LED on ESP32 DevKitC (GPIO 2 on WROOM-32D DevKitC)
+// Onboard status LED and BOOT button on ESP32 DevKitC (WROOM-32D)
+// GPIO0 is a boot strapping pin (HIGH = SPI flash boot, LOW = ROM download),
+// safe as runtime INPUT_PULLUP after boot for standalone pairing recovery.
 constexpr int kStatusLedPin = 2;
+constexpr int kBootButtonPin = 0;
+constexpr uint32_t kBootDebounceMs = 40;
+constexpr uint32_t kBootLongPressMs = 3000;
+constexpr uint32_t kPairingRecoveryWindowMs = 60000;
 
 // Loop and telemetry timing
 constexpr uint32_t kControlLoopPeriodMs = 20;      // 50 Hz control & SBUS frame cadence
